@@ -110,6 +110,7 @@ defmodule GutWeb.Router do
     get "/export/survey-responses/:workshop_id", CsvExportController, :survey_responses
     get "/export/speakers", CsvExportController, :speakers
     get "/export/workshops", CsvExportController, :workshops
+    get "/export/participants", CsvExportController, :participants
     get "/export/sponsors", CsvExportController, :sponsors
     get "/", PageController, :home
     auth_routes AuthController, Gut.Accounts.User, path: "/auth"

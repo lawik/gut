@@ -14,6 +14,8 @@ defmodule GutWeb.CsvExportController do
 
   @workshop_text_filters ~w(name)
 
+  @participation_status_values ~w(registered waitlisted)
+
   def speakers(conn, params) do
     with {:ok, user} <- require_staff(conn) do
       query =
@@ -180,6 +182,68 @@ defmodule GutWeb.CsvExportController do
     end
   end
 
+  # One row per workshop participation, so a participant attending four
+  # workshops appears four times and one with no registrations not at all.
+  def participants(conn, params) do
+    with {:ok, user} <- require_staff(conn) do
+      query =
+        Gut.Conference.WorkshopParticipation
+        |> Ash.Query.for_read(:read)
+        |> Ash.Query.load(
+          workshop_participant: [:user],
+          workshop: [:workshop_room, :workshop_timeslot]
+        )
+        |> apply_participant_text_filters(params, ~w(name phone_number))
+        |> apply_participation_status(params)
+
+      {:ok, records} = Ash.read(query, actor: user, page: false)
+
+      headers = [
+        "Name",
+        "Email",
+        "Phone",
+        "Workshop",
+        "Status",
+        "Room",
+        "Timeslot",
+        "Timeslot Start",
+        "Registered At"
+      ]
+
+      rows =
+        records
+        |> Enum.sort_by(&participation_sort_key/1)
+        |> Enum.map(fn p ->
+          participant = p.workshop_participant
+          workshop = p.workshop
+          timeslot = workshop.workshop_timeslot
+
+          [
+            participant.name,
+            participant.user && participant.user.email,
+            participant.phone_number,
+            workshop.name,
+            p.status,
+            workshop.workshop_room && workshop.workshop_room.name,
+            timeslot && timeslot.name,
+            timeslot && Calendar.strftime(timeslot.start, "%Y-%m-%d %H:%M UTC"),
+            Calendar.strftime(p.inserted_at, "%Y-%m-%d %H:%M UTC")
+          ]
+        end)
+
+      send_csv(conn, "participants.csv", headers, rows)
+    else
+      {:error, conn} -> conn
+    end
+  end
+
+  defp participation_sort_key(p) do
+    timeslot = p.workshop.workshop_timeslot
+
+    {String.downcase(p.workshop_participant.name),
+     if(timeslot, do: DateTime.to_unix(timeslot.start), else: 0), p.workshop.name}
+  end
+
   def survey_responses(conn, %{"workshop_id" => workshop_id}) do
     with {:ok, user, workshop} <- require_organizer(conn, workshop_id) do
       survey =
@@ -280,6 +344,29 @@ defmodule GutWeb.CsvExportController do
   defp apply_sponsor_status(query, params) do
     case Map.get(params, "status") do
       value when value in @sponsor_status_values ->
+        Ash.Query.filter(query, status == ^String.to_existing_atom(value))
+
+      _ ->
+        query
+    end
+  end
+
+  defp apply_participant_text_filters(query, params, fields) do
+    Enum.reduce(fields, query, fn field, q ->
+      case Map.get(params, field) do
+        value when is_binary(value) and value != "" ->
+          ref = Ash.Expr.ref([:workshop_participant], String.to_existing_atom(field))
+          Ash.Query.filter(q, contains(type(^ref, :ci_string), ^value))
+
+        _ ->
+          q
+      end
+    end)
+  end
+
+  defp apply_participation_status(query, params) do
+    case Map.get(params, "status") do
+      value when value in @participation_status_values ->
         Ash.Query.filter(query, status == ^String.to_existing_atom(value))
 
       _ ->

@@ -34,6 +34,17 @@ defmodule GutWeb.WorkshopParticipantsLive do
     >
       <Layouts.workshop_subnav active="participants" />
       <div class="mt-4">
+        <div class="flex items-center justify-between px-4 sm:px-6 lg:px-8 py-4">
+          <div class="flex items-center gap-2">
+            <a
+              href={csv_export_path("/export/participants", @url_state)}
+              download="participants.csv"
+              class="btn btn-ghost"
+            >
+              <.icon name="hero-arrow-down-tray" class="h-4 w-4 mr-2" /> Export CSV
+            </a>
+          </div>
+        </div>
         <div class="">
           <Cinder.Table.table
             id="workshop-participants-table"
@@ -128,6 +139,16 @@ defmodule GutWeb.WorkshopParticipantsLive do
       </div>
     </Layouts.app>
     """
+  end
+
+  defp csv_export_path(base_path, url_state) do
+    params =
+      Map.get(url_state || %{}, :filters, %{})
+      |> Map.drop(["page", "page_size"])
+
+    if map_size(params) == 0,
+      do: base_path,
+      else: base_path <> "?" <> URI.encode_query(params)
   end
 
   def handle_info(%{topic: "workshop_participants:changed"}, socket) do
