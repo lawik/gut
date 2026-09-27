@@ -112,13 +112,22 @@ defmodule GutWeb.BlastJourneyTest do
       assert Gut.Conference.list_blasts!(actor: @system_actor) == []
     end
 
-    test "staff can also send from the compose page", %{conn: conn, workshop: workshop} do
+    test "staff reach the compose page from the workshop and send", %{
+      conn: conn,
+      workshop: workshop
+    } do
       conn
-      |> visit("/workshops/#{workshop.id}/blasts")
+      |> visit("/workshops/#{workshop.id}")
+      |> click_link("Send Update")
+      |> assert_has("h1", text: "Send an update to attendees of LiveView Deep Dive")
+      |> assert_has("a", text: "Back to workshop")
+      |> refute_has("a", text: "Back to my workshops")
       |> fill_in("Subject", with: "From staff")
       |> fill_in("Message", with: "Hello from the crew.")
       |> click_button("Send Blast")
       |> assert_has("#sent-blasts td", text: "From staff")
+      |> click_link("Back to workshop")
+      |> assert_has("h1", text: "LiveView Deep Dive")
     end
 
     test "a speaker on another workshop is turned away", %{conn: conn, workshop: workshop} do

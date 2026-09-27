@@ -63,6 +63,9 @@ defmodule GutWeb.WorkshopDetailLive do
                 <% end %>
               </div>
               <div class="flex space-x-3">
+                <.link navigate={~p"/workshops/#{@workshop.id}/blasts"} class="btn btn-ghost">
+                  <.icon name="hero-paper-airplane" class="h-4 w-4 mr-2" /> Send Update
+                </.link>
                 <.link patch={~p"/workshops/#{@workshop.id}/edit"} class="btn btn-primary">
                   Edit Workshop
                 </.link>
@@ -157,17 +160,32 @@ defmodule GutWeb.WorkshopDetailLive do
                         :for={participation <- @workshop.workshop_participations}
                         class="flex items-center justify-between text-sm"
                       >
-                        <span class="text-base-content">
+                        <.link
+                          navigate={
+                            ~p"/workshop-participants/#{participation.workshop_participant.id}"
+                          }
+                          class="text-base-content hover:text-primary"
+                        >
                           {participation.workshop_participant.name}
-                        </span>
-                        <span class={[
-                          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-                          if(participation.status == :registered,
-                            do: "bg-success/10 text-success",
-                            else: "bg-warning/10 text-warning"
-                          )
-                        ]}>
-                          {participation.status}
+                        </.link>
+                        <span class="flex items-center gap-3">
+                          <span class={[
+                            "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+                            if(participation.status == :registered,
+                              do: "bg-success/10 text-success",
+                              else: "bg-warning/10 text-warning"
+                            )
+                          ]}>
+                            {participation.status}
+                          </span>
+                          <button
+                            phx-click="remove_participation"
+                            phx-value-id={participation.id}
+                            data-confirm={"Remove #{participation.workshop_participant.name} from this workshop?"}
+                            class="text-error hover:text-error/80 text-xs font-medium"
+                          >
+                            Remove
+                          </button>
                         </span>
                       </li>
                     </ul>
@@ -226,6 +244,21 @@ defmodule GutWeb.WorkshopDetailLive do
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Failed to promote waitlisted participants.")}
+    end
+  end
+
+  def handle_event("remove_participation", %{"id" => id}, socket) do
+    case Gut.Conference.destroy_workshop_participation(id, actor: socket.assigns.current_user) do
+      :ok ->
+        workshop = load_workshop(socket.assigns.workshop.id, socket.assigns.current_user)
+
+        {:noreply,
+         socket
+         |> assign(:workshop, workshop)
+         |> put_flash(:info, "Participant removed from the workshop.")}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Failed to remove participant.")}
     end
   end
 

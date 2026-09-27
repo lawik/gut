@@ -91,6 +91,14 @@ defmodule GutWeb.WorkshopBlastsLive do
       <div class="px-4 sm:px-6 lg:px-8 py-8 max-w-6xl mx-auto">
         <div class="mb-8">
           <.link
+            :if={@current_user.role == :staff}
+            navigate={~p"/workshops/#{@workshop.id}"}
+            class="inline-flex items-center text-sm font-medium text-primary hover:text-primary/80 mb-3"
+          >
+            <.icon name="hero-arrow-left" class="h-4 w-4 mr-2" /> Back to workshop
+          </.link>
+          <.link
+            :if={@current_user.role != :staff}
             navigate={~p"/my-workshops"}
             class="inline-flex items-center text-sm font-medium text-primary hover:text-primary/80 mb-3"
           >
