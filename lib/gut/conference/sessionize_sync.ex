@@ -26,11 +26,9 @@ defmodule Gut.Conference.SessionizeSync do
 
     cond do
       is_nil(main_url) or main_url == "" ->
-        Logger.warning("SESSIONIZE_MAIN_URL not configured, skipping sync")
         {:error, :not_configured}
 
       is_nil(email_url) or email_url == "" ->
-        Logger.warning("SESSIONIZE_SPEAKER_EMAIL_URL not configured, skipping sync")
         {:error, :not_configured}
 
       true ->

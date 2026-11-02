@@ -1,5 +1,6 @@
 [
   import_deps: [
+    :clarity,
     :cinder,
     :ash_ai,
     :ash_oban,

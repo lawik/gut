@@ -46,7 +46,7 @@ defmodule GutWeb.WorkshopParticipantsLive do
           </div>
         </div>
         <div class="">
-          <Cinder.Table.table
+          <Cinder.collection
             id="workshop-participants-table"
             query={
               Gut.Conference.WorkshopParticipant
@@ -56,9 +56,7 @@ defmodule GutWeb.WorkshopParticipantsLive do
             url_state={@url_state}
             theme={GutWeb.CinderTheme}
             page_size={[default: 25, options: [10, 25, 50, 100]]}
-            row_click={
-              fn participant -> JS.navigate(~p"/workshop-participants/#{participant.id}") end
-            }
+            click={fn participant -> JS.navigate(~p"/workshop-participants/#{participant.id}") end}
           >
             <:col :let={participant} field="name" filter sort label="Name">
               <div class="font-medium">{participant.name}</div>
@@ -134,7 +132,7 @@ defmodule GutWeb.WorkshopParticipantsLive do
                 </button>
               </div>
             </:col>
-          </Cinder.Table.table>
+          </Cinder.collection>
         </div>
       </div>
     </Layouts.app>

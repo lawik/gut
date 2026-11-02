@@ -60,7 +60,7 @@ defmodule GutWeb.SpeakersLive do
           </.link>
         </div>
         <div class="">
-          <Cinder.Table.table
+          <Cinder.collection
             id="speakers-table"
             resource={Gut.Conference.Speaker}
             actor={@current_user}
@@ -68,7 +68,7 @@ defmodule GutWeb.SpeakersLive do
             theme={GutWeb.CinderTheme}
             query_opts={[load: [:agreed, :role]]}
             page_size={[default: 25, options: [10, 25, 50, 100]]}
-            row_click={fn speaker -> JS.navigate(~p"/speakers/#{speaker.id}") end}
+            click={fn speaker -> JS.navigate(~p"/speakers/#{speaker.id}") end}
           >
             <:col :let={speaker} field="first_name" filter sort label="First Name">
               {speaker.first_name}
@@ -186,7 +186,7 @@ defmodule GutWeb.SpeakersLive do
                 </button>
               </div>
             </:col>
-          </Cinder.Table.table>
+          </Cinder.collection>
         </div>
       </div>
     </Layouts.app>

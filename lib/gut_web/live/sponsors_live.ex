@@ -65,14 +65,14 @@ defmodule GutWeb.SponsorsLive do
           </.link>
         </div>
         <div class="">
-          <Cinder.Table.table
+          <Cinder.collection
             id="sponsors-table"
             resource={Gut.Conference.Sponsor}
             actor={@current_user}
             url_state={@url_state}
             theme={GutWeb.CinderTheme}
             page_size={[default: 25, options: [10, 25, 50, 100]]}
-            row_click={fn sponsor -> JS.navigate(~p"/sponsors/#{sponsor.id}") end}
+            click={fn sponsor -> JS.navigate(~p"/sponsors/#{sponsor.id}") end}
           >
             <:col :let={sponsor} field="name" filter sort label="Name">
               <div class="font-medium">{sponsor.name}</div>
@@ -173,7 +173,7 @@ defmodule GutWeb.SponsorsLive do
                 </button>
               </div>
             </:col>
-          </Cinder.Table.table>
+          </Cinder.collection>
         </div>
       </div>
     </Layouts.app>

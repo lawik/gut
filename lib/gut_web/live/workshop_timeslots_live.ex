@@ -33,7 +33,7 @@ defmodule GutWeb.WorkshopTimeslotsLive do
       <Layouts.workshop_subnav active="timeslots" />
       <div class="mt-4">
         <div class="">
-          <Cinder.Table.table
+          <Cinder.collection
             id="workshop-timeslots-table"
             resource={Gut.Conference.WorkshopTimeslot}
             actor={@current_user}
@@ -71,7 +71,7 @@ defmodule GutWeb.WorkshopTimeslotsLive do
                 </button>
               </div>
             </:col>
-          </Cinder.Table.table>
+          </Cinder.collection>
         </div>
       </div>
     </Layouts.app>

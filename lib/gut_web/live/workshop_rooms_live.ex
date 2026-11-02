@@ -32,7 +32,7 @@ defmodule GutWeb.WorkshopRoomsLive do
       <Layouts.workshop_subnav active="rooms" />
       <div class="mt-4">
         <div class="">
-          <Cinder.Table.table
+          <Cinder.collection
             id="workshop-rooms-table"
             resource={Gut.Conference.WorkshopRoom}
             actor={@current_user}
@@ -66,7 +66,7 @@ defmodule GutWeb.WorkshopRoomsLive do
                 </button>
               </div>
             </:col>
-          </Cinder.Table.table>
+          </Cinder.collection>
         </div>
       </div>
     </Layouts.app>

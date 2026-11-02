@@ -42,14 +42,14 @@ defmodule GutWeb.UsersLive do
           </.link>
         </div>
         <div class="">
-          <Cinder.Table.table
+          <Cinder.collection
             id="users-table"
             resource={Gut.Accounts.User}
             actor={@current_user}
             url_state={@url_state}
             theme={GutWeb.CinderTheme}
             page_size={[default: 25, options: [10, 25, 50, 100]]}
-            row_click={fn user -> JS.navigate(~p"/users/#{user.id}") end}
+            click={fn user -> JS.navigate(~p"/users/#{user.id}") end}
           >
             <:col :let={user} field="email" filter sort label="Email">
               <div class="font-medium">{user.email}</div>
@@ -88,7 +88,7 @@ defmodule GutWeb.UsersLive do
                 </button>
               </div>
             </:col>
-          </Cinder.Table.table>
+          </Cinder.collection>
         </div>
       </div>
     </Layouts.app>

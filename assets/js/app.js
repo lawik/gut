@@ -23,13 +23,14 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/gut"
+import {hooks as cinderHooks} from "phoenix-colocated/cinder"
 import topbar from "../vendor/topbar"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks},
+  hooks: {...cinderHooks, ...colocatedHooks},
 })
 
 // Show progress bar on live navigation and form submits
@@ -87,4 +88,3 @@ if(navigator.userAgent.indexOf('iPhone') > -1 )
       .querySelector("[name=viewport]")
       .setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1");
 }
-

@@ -11,7 +11,7 @@ defmodule Gut.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader],
+      listeners: [Phoenix.CodeReloader, Clarity.CodeReloader],
       consolidate_protocols: Mix.env() != :dev
     ]
   end
@@ -41,9 +41,15 @@ defmodule Gut.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      # Clarity is compiled in every env (the router and the Mix listener reference it)
+      # but only started in dev, so test runs and releases don't boot its server or
+      # its daily OSV advisory download.
+      {:clarity,
+       github: "team-alembic/clarity", branch: "main", override: true, runtime: Mix.env() == :dev},
+      {:ash_diagram, "~> 0.2", only: :dev},
       {:cinder, "~> 0.6"},
-      {:mdex, "~> 0.13"},
-      {:ash_ai, "~> 0.2"},
+      {:mdex, "~> 0.14"},
+      {:ash_ai, "~> 1.4"},
       {:usage_rules, "~> 1.2", only: [:dev]},
       {:picosat_elixir, "~> 0.2"},
       {:sourceror, "~> 1.8", only: [:dev, :test]},
@@ -85,10 +91,10 @@ defmodule Gut.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3"},
       {:bandit, "~> 1.5"},
       {:nostrum, "~> 0.10", runtime: Mix.env() == :prod},
-      {:sentry, "~> 13.4"},
+      {:sentry, "~> 14.0"},
       {:opentelemetry, "~> 1.5"},
       {:opentelemetry_api, "~> 1.4"},
       {:opentelemetry_exporter, "~> 1.8"},

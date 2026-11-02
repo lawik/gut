@@ -117,7 +117,7 @@ defmodule GutWeb.WorkshopSurveyResultsLive do
           </a>
         </div>
 
-        <Cinder.Table.table
+        <Cinder.collection
           id="survey-results-table"
           query={responses_query(@survey)}
           actor={@current_user}
@@ -144,7 +144,7 @@ defmodule GutWeb.WorkshopSurveyResultsLive do
               {Calendar.strftime(response.inserted_at, "%b %d, %Y %H:%M")}
             </div>
           </:col>
-        </Cinder.Table.table>
+        </Cinder.collection>
       </div>
     </Layouts.app>
     """

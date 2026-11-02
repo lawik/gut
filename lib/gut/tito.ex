@@ -92,7 +92,6 @@ defmodule Gut.Tito do
   defp get(path, params) do
     case Application.get_env(:gut, :tito_api_key) do
       nil ->
-        Logger.warning("Tito API key not configured, cannot call Tito API")
         {:error, :not_configured}
 
       api_key ->
