@@ -55,14 +55,14 @@ defmodule GutWeb.WorkshopsLive do
           </div>
         </div>
         <div class="">
-          <Cinder.Table.table
+          <Cinder.collection
             id="workshops-table"
             query={Ash.Query.for_read(Gut.Conference.Workshop, :list)}
             actor={@current_user}
             url_state={@url_state}
             theme={GutWeb.CinderTheme}
             page_size={[default: 25, options: [10, 25, 50, 100]]}
-            row_click={fn workshop -> JS.navigate(~p"/workshops/#{workshop.id}") end}
+            click={fn workshop -> JS.navigate(~p"/workshops/#{workshop.id}") end}
           >
             <:col :let={workshop} field="name" filter sort label="Name">
               <div class="font-medium">
@@ -140,7 +140,7 @@ defmodule GutWeb.WorkshopsLive do
                 </button>
               </div>
             </:col>
-          </Cinder.Table.table>
+          </Cinder.collection>
         </div>
       </div>
     </Layouts.app>

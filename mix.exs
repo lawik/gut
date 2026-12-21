@@ -41,9 +41,9 @@ defmodule Gut.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:cinder, "~> 0.6"},
+      {:cinder, "~> 0.18"},
       {:mdex, "~> 0.13"},
-      {:ash_ai, "~> 0.2"},
+      {:ash_ai, "~> 1.5"},
       {:usage_rules, "~> 1.2", only: [:dev]},
       {:picosat_elixir, "~> 0.2"},
       {:sourceror, "~> 1.8", only: [:dev, :test]},
@@ -85,10 +85,10 @@ defmodule Gut.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3"},
       {:bandit, "~> 1.5"},
       {:nostrum, "~> 0.10", runtime: Mix.env() == :prod},
-      {:sentry, "~> 13.4"},
+      {:sentry, "~> 14.2"},
       {:opentelemetry, "~> 1.5"},
       {:opentelemetry_api, "~> 1.4"},
       {:opentelemetry_exporter, "~> 1.8"},
