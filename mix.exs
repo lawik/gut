@@ -42,7 +42,8 @@ defmodule Gut.MixProject do
   defp deps do
     [
       {:cinder, "~> 0.18"},
-      {:mdex, "~> 0.13"},
+      {:mdex, "~> 0.16"},
+      {:mdex_native, "~> 0.5"},
       {:ash_ai, "~> 1.5"},
       {:usage_rules, "~> 1.2", only: [:dev]},
       {:picosat_elixir, "~> 0.2"},
